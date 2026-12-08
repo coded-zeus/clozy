@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clozy · App preview</title>
+<meta name="description" content="A clickable preview of the Clozy app, with sample data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2317141A'/%3E%3Ccircle cx='45' cy='45' r='20' fill='none' stroke='%23F2545B' stroke-width='10'/%3E%3Cline x1='60' y1='60' x2='74' y2='74' stroke='%23F2545B' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #17141A; --ink-2: #2A262D; --cream: #F6F2EC; --stone: #E8E1D7; --sand: #D8CCBC;
+    --coral: #F2545B; --olive: #55624A; --muted: #77716B; --white: #fff; --line: rgba(23, 20, 26, .08);
+    --display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+    --sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: var(--sans); background: var(--ink); color: var(--ink); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+
+  /* Desktop layout: side panel + device */
+  .page { min-height: 100vh; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 56px; padding: 40px; }
+  .side { color: var(--cream); max-width: 340px; justify-self: end; }
+  .side .logo { color: var(--cream); font-size: 34px; margin-bottom: 18px; }
+  .side h1 { font-family: var(--display); font-size: 38px; line-height: 1.02; letter-spacing: -1.4px; margin-bottom: 14px; }
+  .side p { opacity: .65; font-size: 15px; line-height: 1.6; }
+  .badge { display: inline-block; margin-top: 18px; font-size: 12px; font-weight: 800; letter-spacing: .6px; background: rgba(242, 84, 91, .16); color: #FF8C91; padding: 6px 12px; border-radius: 8px; }
+  .jump { color: var(--cream); max-width: 280px; }
+  .jump h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; opacity: .5; margin-bottom: 14px; }
+  .jump button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; color: var(--cream); font-weight: 600; font-size: 15px; transition: background .2s; }
+  .jump button:hover { background: rgba(255, 255, 255, .07); }
+  .jump button span { width: 26px; height: 26px; border-radius: 8px; background: rgba(255, 255, 255, .08); display: grid; place-items: center; font-size: 13px; }
+  .jump a { display: inline-block; margin-top: 22px; color: var(--coral); font-weight: 700; font-size: 14px; text-decoration: none; }
+
+  .device { width: 390px; height: 820px; border-radius: 54px; background: #0B0A0D; padding: 12px; box-shadow: 0 0 0 2px #2c2830, 0 60px 120px -30px rgba(0, 0, 0, .7); position: relative; }
+  .app { width: 100%; height: 100%; border-radius: 43px; overflow: hidden; background: var(--cream); position: relative; }
+
+  /* Screens */
+  .screen { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: 54px 18px 110px; opacity: 0; pointer-events: none; transform: translateX(16px); transition: opacity .28s, transform .28s; scrollbar-width: none; }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active { opacity: 1; pointer-events: auto; transform: none; }
+  .screen.dark { background: var(--ink); color: var(--cream); }
+  .screen.no-nav { padding-bottom: 40px; }
+
+  .logo { display: inline-flex; align-items: center; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: -1px; line-height: 1; }
+  .logo svg { width: 18px; height: 18px; margin: 5px 1px 0; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 12px; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 13px; background: var(--white); display: grid; place-items: center; flex-shrink: 0; }
+  .dark .icon-btn { background: rgba(255, 255, 255, .08); }
+  .title { font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: -.8px; }
+  .h3 { font-family: var(--display); font-weight: 800; font-size: 19px; letter-spacing: -.4px; margin: 24px 0 12px; display: flex; justify-content: space-between; align-items: baseline; }
+  .h3 small { font-family: var(--sans); font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+  .muted { color: var(--muted); }
+
+  .searchbar { display: flex; align-items: center; gap: 10px; background: var(--white); border-radius: 16px; padding: 6px 6px 6px 16px; border: 1px solid var(--line); width: 100%; text-align: left; }
+  .searchbar span { flex: 1; color: var(--muted); font-size: 14px; }
+  .searchbar i { width: 40px; height: 40px; border-radius: 12px; background: var(--ink); display: grid; place-items: center; font-style: normal; }
+
+  .chips { display: flex; gap: 8px; overflow-x: auto; margin: 16px -18px 0; padding: 0 18px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chipb { padding: 9px 15px; border-radius: 999px; background: var(--white); font-size: 13px; font-weight: 700; white-space: nowrap; border: 1px solid var(--line); }
+  .chipb.on { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+  .hero-card { margin-top: 18px; border-radius: 24px; background: var(--ink); color: var(--cream); padding: 20px; position: relative; overflow: hidden; min-height: 150px; }
+  .hero-card b { font-family: var(--display); font-size: 24px; line-height: 1.05; display: block; max-width: 190px; letter-spacing: -.6px; }
+  .hero-card p { font-size: 13px; opacity: .7; margin: 8px 0 14px; max-width: 190px; }
+  .hero-card .go { background: var(--coral); color: #fff; font-weight: 800; font-size: 13px; padding: 9px 14px; border-radius: 10px; display: inline-block; }
+  .hero-card svg { position: absolute; right: -10px; bottom: -14px; width: 150px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .look { border-radius: 20px; overflow: hidden; background: var(--white); text-align: left; display: block; width: 100%; }
+  .look .img { height: 170px; display: grid; place-items: center; position: relative; }
+  .look:nth-child(4n+2) .img, .look:nth-child(4n+3) .img { height: 200px; }
+  .look .img svg { height: 70%; filter: drop-shadow(0 12px 12px rgba(0, 0, 0, .18)); }
+  .look .heart { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 10px; background: rgba(255, 255, 255, .85); display: grid; place-items: center; font-size: 14px; }
+  .look .meta { padding: 10px 12px 12px; }
+  .look .meta b { font-size: 13px; display: block; line-height: 1.3; }
+  .look .meta span { font-size: 11px; color: var(--coral); font-weight: 800; }
+  .masonry { columns: 2; column-gap: 12px; }
+  .masonry .look { break-inside: avoid; margin-bottom: 12px; }
+
+  /* Nav */
+  .nav { position: absolute; left: 12px; right: 12px; bottom: 14px; height: 70px; background: var(--ink); border-radius: 24px; display: flex; align-items: center; justify-content: space-around; z-index: 20; padding: 0 6px; }
+  .nav button { color: rgba(246, 242, 236, .5); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; width: 56px; }
+  .nav button.on { color: var(--cream); }
+  .nav button svg { width: 22px; height: 22px; }
+  .nav .fab { width: 56px; height: 56px; border-radius: 18px; background: var(--coral); display: grid; place-items: center; margin-top: -34px; box-shadow: 0 12px 24px -8px rgba(242, 84, 91, .8); color: #fff; }
+  .nav.hide { display: none; }
+
+  /* Search */
+  .drop { border: 2px dashed rgba(23, 20, 26, .18); border-radius: 26px; height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--white); text-align: center; padding: 20px; width: 100%; }
+  .drop .cam { width: 64px; height: 64px; border-radius: 20px; background: var(--ink); display: grid; place-items: center; margin-bottom: 6px; }
+  .drop b { font-family: var(--display); font-size: 20px; }
+  .drop span { font-size: 13px; color: var(--muted); }
+  .or { text-align: center; font-size: 12px; color: var(--muted); font-weight: 700; margin: 18px 0; letter-spacing: 1px; }
+  .link-in { display: flex; gap: 8px; }
+  .link-in input { flex: 1; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--white); font-size: 14px; outline: none; }
+  .link-in button { padding: 0 16px; border-radius: 14px; background: var(--ink); color: #fff; font-weight: 700; font-size: 14px; }
+  .samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sample { border-radius: 18px; height: 120px; display: grid; place-items: center; }
+  .sample svg { height: 65%; }
+  .tip { margin-top: 18px; background: var(--stone); border-radius: 16px; padding: 14px; font-size: 13px; display: flex; gap: 10px; }
+
+  /* Scanning */
+  .scan-wrap { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 26px; }
+  .scan-img { width: 250px; height: 320px; border-radius: 30px; position: relative; overflow: hidden; display: grid; place-items: center; }
+  .scan-img svg { height: 70%; }
+  .scan-img img, .thumbimg { width: 100%; height: 100%; object-fit: cover; }
+  .scan-line { position: absolute; left: 0; right: 0; height: 3px; background: var(--coral); box-shadow: 0 0 22px 6px rgba(242, 84, 91, .7); animation: scan 1.6s ease-in-out infinite; }
+  @keyframes scan { 0%, 100% { top: 6%; } 50% { top: 92%; } }
+  .scan-steps { list-style: none; display: grid; gap: 10px; font-size: 14px; font-weight: 600; }
+  .scan-steps li { opacity: .3; transition: opacity .3s; }
+  .scan-steps li.done { opacity: 1; }
+  .scan-steps li.done::before { content: "✓ "; color: var(--coral); font-weight: 800; }
+
+  /* Results */
+  .found { display: flex; gap: 14px; align-items: center; background: var(--white); border-radius: 20px; padding: 10px; }
+  .found .ph { width: 74px; height: 90px; border-radius: 14px; overflow: hidden; display: grid; place-items: center; flex-shrink: 0; }
+  .found .ph svg { height: 72%; }
+  .found b { font-family: var(--display); font-size: 18px; display: block; line-height: 1.15; }
+  .attrs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .attrs span { font-size: 11px; font-weight: 700; background: var(--stone); padding: 3px 8px; border-radius: 6px; }
+  .tabs { display: flex; gap: 6px; margin: 18px 0 14px; background: var(--white); padding: 5px; border-radius: 14px; }
+  .tabs button { flex: 1; padding: 9px 4px; border-radius: 10px; font-size: 12px; font-weight: 800; color: var(--muted); }
+  .tabs button.on { background: var(--ink); color: #fff; }
+  .res { display: flex; gap: 12px; background: var(--white); border-radius: 20px; padding: 10px; margin-bottom: 10px; width: 100%; text-align: left; align-items: stretch; }
+  .res .ph { width: 92px; height: 104px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; }
+  .res .ph svg { height: 70%; }
+  .res .info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .res .kind { font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+  .res b { font-size: 14px; margin-top: 2px; line-height: 1.25; }
+  .res .seller { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .res .bottom { margin-top: auto; display: flex; justify-content: space-between; align-items: center; }
+  .res .price { font-family: var(--display); font-weight: 800; font-size: 17px; }
+  .match { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: #E5F0DF; color: #3D6B2C; }
+  .match.sim { background: var(--stone); color: var(--ink-2); }
+  .match.made { background: #FFE6E4; color: #C8343C; }
+
+  /* Item */
+  .item-img { margin: -54px -18px 0; height: 400px; display: grid; place-items: center; position: relative; }
+  .item-img svg { height: 64%; filter: drop-shadow(0 20px 20px rgba(0, 0, 0, .2)); }
+  .item-img .icon-btn { position: absolute; top: 50px; }
+  .item-img .back { left: 18px; }
+  .item-img .save { right: 18px; }
+  .sheet { background: var(--cream); border-radius: 28px 28px 0 0; margin: -30px -18px 0; padding: 24px 18px 0; position: relative; }
+  .sheet h2 { font-family: var(--display); font-size: 26px; letter-spacing: -.7px; line-height: 1.1; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .seller-row { background: var(--white); border-radius: 16px; padding: 12px; margin-top: 16px; display: flex; align-items: center; gap: 12px; }
+  .seller-row .av { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; color: #fff; font-weight: 800; }
+  .seller-row b { font-size: 14px; display: block; }
+  .seller-row small { font-size: 12px; color: var(--muted); }
+  .sizes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sizes button { min-width: 48px; padding: 11px 12px; border-radius: 12px; background: var(--white); border: 1.5px solid var(--line); font-weight: 700; font-size: 13px; }
+  .sizes button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .cta-bar { position: relative; display: flex; gap: 10px; padding: 14px 0 6px; background: linear-gradient(transparent, var(--cream) 30%); margin-top: 20px; }
+  .btn { flex: 1; padding: 16px; border-radius: 16px; font-weight: 800; font-size: 15px; text-align: center; }
+  .btn-coral { background: var(--coral); color: #fff; }
+  .btn-ink { background: var(--ink); color: #fff; }
+  .btn-light { background: var(--white); border: 1.5px solid var(--line); flex: 0 0 auto; padding: 16px 18px; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 12px; display: flex; gap: 8px; }
+
+  /* Forms */
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 6px; letter-spacing: .4px; }
+  .field input, .field select, .field textarea { width: 100%; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--white); font-size: 14px; outline: none; }
+  .field textarea { resize: none; height: 80px; }
+  .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mbox { background: var(--white); border-radius: 14px; padding: 12px 14px; }
+  .mbox small { font-size: 11px; color: var(--muted); font-weight: 700; display: block; }
+  .mbox b { font-family: var(--display); font-size: 18px; }
+
+  /* Quotes */
+  .quote { background: var(--white); border-radius: 18px; padding: 14px; margin-bottom: 10px; }
+  .quote .row b { font-size: 15px; }
+  .quote .price { font-family: var(--display); font-weight: 800; font-size: 20px; }
+  .quote .sub { font-size: 12px; color: var(--muted); margin: 2px 0 12px; }
+  .quote .acts { display: flex; gap: 8px; }
+  .quote .acts button { flex: 1; padding: 11px; border-radius: 12px; font-weight: 800; font-size: 13px; }
+  .waiting { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); padding: 14px; background: var(--white); border-radius: 16px; margin-bottom: 10px; }
+  .dots { display: inline-flex; gap: 4px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--coral); animation: blink 1s infinite; }
+  .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 50% { opacity: .2; } }
+
+  /* Orders */
+  .order { background: var(--white); border-radius: 22px; padding: 16px; margin-bottom: 12px; }
+  .order-top { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+  .order-top .ph { width: 56px; height: 64px; border-radius: 12px; display: grid; place-items: center; }
+  .order-top .ph svg { height: 70%; }
+  .order-top b { font-size: 14px; display: block; }
+  .order-top small { font-size: 12px; color: var(--muted); }
+  .status { font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 7px; background: #FFE6E4; color: #C8343C; margin-left: auto; white-space: nowrap; }
+  .status.done { background: #E5F0DF; color: #3D6B2C; }
+  .timeline { list-style: none; position: relative; padding-left: 26px; }
+  .timeline::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; background: var(--stone); }
+  .timeline li { position: relative; padding: 0 0 14px; font-size: 13px; }
+  .timeline li:last-child { padding-bottom: 0; }
+  .timeline li::before { content: ""; position: absolute; left: -24px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--white); border: 2px solid var(--sand); }
+  .timeline li.done::before { background: var(--ink); border-color: var(--ink); }
+  .timeline li.now::before { background: var(--coral); border-color: var(--coral); box-shadow: 0 0 0 5px rgba(242, 84, 91, .2); }
+  .timeline li b { display: block; font-size: 13px; }
+  .timeline li span { color: var(--muted); font-size: 12px; }
+  .timeline li:not(.done):not(.now) b { color: var(--muted); }
+  .proof { margin-top: 10px; display: flex; gap: 10px; align-items: center; background: var(--cream); border-radius: 12px; padding: 10px; font-size: 12px; }
+  .proof .ph { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; }
+  .proof .ph svg { height: 70%; }
+  .proof button { margin-left: auto; background: var(--ink); color: #fff; font-weight: 800; font-size: 12px; padding: 8px 12px; border-radius: 10px; }
+
+  /* Profile */
+  .me { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .me .av { width: 64px; height: 64px; border-radius: 22px; background: linear-gradient(135deg, var(--olive), var(--sand)); }
+  .me b { font-family: var(--display); font-size: 22px; display: block; }
+  .list { background: var(--white); border-radius: 18px; overflow: hidden; }
+  .list button { display: flex; width: 100%; padding: 15px 16px; justify-content: space-between; font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--line); text-align: left; }
+  .list button:last-child { border-bottom: 0; }
+  .switch { margin-top: 18px; width: 100%; background: var(--ink); color: var(--cream); border-radius: 20px; padding: 18px; display: flex; align-items: center; gap: 14px; text-align: left; }
+  .switch i { width: 44px; height: 44px; border-radius: 14px; background: var(--coral); display: grid; place-items: center; font-style: normal; font-size: 18px; }
+  .switch b { display: block; font-size: 15px; }
+  .switch small { opacity: .6; font-size: 12px; }
+
+  /* Seller */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: rgba(255, 255, 255, .06); border-radius: 18px; padding: 14px; }
+  .stat small { font-size: 12px; opacity: .6; display: block; }
+  .stat b { font-family: var(--display); font-size: 26px; }
+  .stat.hot { background: var(--coral); }
+  .stat.hot small { opacity: .85; }
+  .req { background: rgba(255, 255, 255, .06); border-radius: 18px; padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; }
+  .req .ph { width: 58px; height: 66px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+  .req .ph svg { height: 70%; }
+  .req b { font-size: 14px; display: block; line-height: 1.25; }
+  .req small { font-size: 12px; opacity: .6; display: block; margin-top: 2px; }
+  .req button { margin-left: auto; background: var(--coral); color: #fff; font-weight: 800; font-size: 12px; padding: 9px 12px; border-radius: 10px; white-space: nowrap; }
+  .req button.sent { background: rgba(255, 255, 255, .12); }
+  .prods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .prod { border-radius: 14px; height: 96px; display: grid; place-items: center; position: relative; }
+  .prod svg { height: 60%; }
+  .prod.add { border: 1.5px dashed rgba(255, 255, 255, .25); font-size: 26px; color: rgba(255, 255, 255, .6); }
+  .dark .h3 small { color: rgba(246, 242, 236, .5); }
+
+  .toast { position: absolute; left: 50%; bottom: 100px; transform: translate(-50%, 20px); background: var(--ink); color: var(--cream); padding: 12px 18px; border-radius: 14px; font-size: 13px; font-weight: 700; opacity: 0; transition: .3s; z-index: 40; white-space: nowrap; pointer-events: none; box-shadow: 0 14px 30px -10px rgba(0, 0, 0, .5); }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .demo-flag { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 800; letter-spacing: 1px; background: rgba(23, 20, 26, .08); color: var(--muted); padding: 4px 10px; border-radius: 999px; z-index: 30; pointer-events: none; }
+
+  @media (max-width: 1100px) { .side { display: none; } .page { grid-template-columns: 1fr auto; } }
+  @media (max-width: 820px) { .jump { display: none; } .page { grid-template-columns: 1fr; justify-items: center; } }
+  @media (max-width: 500px) {
+    body { background: var(--cream); }
+    .page { padding: 0; display: block; }
+    .device { width: 100%; height: 100vh; height: 100dvh; border-radius: 0; padding: 0; box-shadow: none; background: var(--cream); }
+    .app { border-radius: 0; }
+    .screen { padding-top: 44px; }
+    .item-img { margin-top: -44px; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="lens" viewBox="0 0 100 100"><circle cx="44" cy="44" r="30" fill="none" stroke="#F2545B" stroke-width="15"/><line x1="66" y1="66" x2="88" y2="88" stroke="#F2545B" stroke-width="15" stroke-linecap="round"/></symbol>
+    <symbol id="jacket" viewBox="0 0 200 220"><path d="M70 20l30 14 30-14 42 22 18 120-30 6-6-70v130H46V98l-6 70-30-6 18-120z"/><path d="M100 34v176" stroke="rgba(255,255,255,.35)" stroke-width="4"/><path d="M70 20l30 60 30-60" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-linejoin="round"/></symbol>
+    <symbol id="kaftan" viewBox="0 0 200 220"><path d="M72 14q28 14 56 0l46 26 14 112-26 4-16-80v138H62V76l-16 80-26-4 14-112z"/><path d="M84 18q16 22 32 0M100 30v60" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="4" stroke-linecap="round"/><path d="M86 44q14 10 28 0M88 58q12 8 24 0" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="tee" viewBox="0 0 200 220"><path d="M66 24q34 20 68 0l48 26-18 42-28-12v122H64V80l-28 12-18-42z"/><path d="M78 28q22 18 44 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="4"/></symbol>
+    <symbol id="sneaker" viewBox="0 0 200 220"><path d="M18 140q0-26 26-36l40-34q12-8 22 2l20 22q34 6 54 24 12 10 12 26v8H18z"/><path d="M14 156h178v14q0 10-10 10H24q-10 0-10-10z" opacity=".55"/><path d="M84 84l14 10M76 96l14 10M68 108l14 10" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-linecap="round"/></symbol>
+    <symbol id="trousers" viewBox="0 0 200 220"><path d="M60 14h80l12 196h-42l-10-130-10 130H48z"/><path d="M60 30h80" stroke="rgba(255,255,255,.35)" stroke-width="4"/></symbol>
+    <symbol id="dress" viewBox="0 0 200 220"><path d="M80 10h9l4 38h14l4-38h9l3 46q2 20-7 28l40 124q-56 18-112 0l40-124q-9-8-7-28z"/></symbol>
+    <symbol id="bag" viewBox="0 0 200 220"><path d="M70 80q0-46 30-46t30 46" fill="none" stroke="currentColor" stroke-width="10"/><path d="M40 78h120l12 118q0 10-10 10H38q-10 0-10-10z"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <aside class="side">
+    <div class="logo">cl<svg><use href="#lens"/></svg>zy</div>
+    <h1>The app, before it's built.</h1>
+    <p>Tap around the phone to see how people will search an outfit, compare prices, get something made, and track their order. Sellers get their own dashboard.</p>
+    <span class="badge">PREVIEW · SAMPLE SELLERS &amp; PRICES</span>
+  </aside>
+
+  <div class="device">
+    <div class="app" id="app">
+      <span class="demo-flag">PREVIEW</span>
+
+      <!-- DISCOVER -->
+      <section class="screen active" data-screen="discover">
+        <div class="topbar">
+          <span class="logo">cl<svg><use href="#lens"/></svg>zy</span>
+          <button class="icon-btn" data-toast="No new notifications" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></button>
+        </div>
+        <button class="searchbar" data-go="search"><svg width="18" height="18" viewBox="0 0 100 100"><use href="#lens"/></svg><span>Upload a photo or paste a link</span><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button>
+        <div class="chips" id="cats"></div>
+        <div class="hero-card">
+          <b>Seen a fit you like?</b>
+          <p>Snap it. We'll find it, thrift it, or get it made.</p>
+          <button class="go" data-go="search">Find my outfit →</button>
+          <svg viewBox="0 0 200 220" fill="#F2545B"><use href="#kaftan"/></svg>
+        </div>
+        <div class="h3">Trending looks <small>Tap to find</small></div>
+        <div class="masonry" id="feed"></div>
+      </section>
+
+      <!-- SEARCH -->
+      <section class="screen" data-screen="search">
+        <div class="topbar"><button class="icon-btn" data-back aria-label="Back">←</button><span class="title" style="flex:1">Find an outfit</span></div>
+        <label class="drop" for="file">
+          <span class="cam"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F2545B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+          <b>Upload a photo</b>
+          <span>A screenshot from Instagram, Pinterest or TikTok works great</span>
+        </label>
+        <input type="file" id="file" accept="image/*" hidden>
+        <div class="or">OR PASTE A LINK</div>
+        <div class="link-in"><input id="link" placeholder="instagram.com/p/…"><button id="linkgo">Search</button></div>
+        <div class="h3">Or try a sample</div>
+        <div class="samples" id="samples"></div>
+        <div class="tip">🔒 <span>Photos you search with stay private and are never posted publicly.</span></div>
+      </section>
+
+      <!-- SCANNING -->
+      <section class="screen no-nav" data-screen="scan">
+        <div class="scan-wrap">
+          <div class="scan-img" id="scanimg"></div>
+          <div>
+            <div class="title" style="margin-bottom:12px">Finding your look…</div>
+            <ul class="scan-steps" id="steps"><li>Spotting the outfit</li><li>Reading colour, cut and details</li><li>Searching vendors and designers</li></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTS -->
+      <section class="screen" data-screen="results">
+        <div class="topbar"><button class="icon-btn" data-back aria-label="Back">←</button><span class="title" style="flex:1">Results</span><button class="icon-btn" data-toast="Look saved" aria-label="Save">♡</button></div>
+        <div class="found" id="found"></div>
+        <div class="tabs" id="tabs">
+          <button class="on" data-tab="all">All</button><button data-tab="buy">Buy now</button><button data-tab="thrift">Thrift</button><button data-tab="made">Get it made</button>
+        </div>
+        <div id="results"></div>
+      </section>
+
+      <!-- ITEM -->
+      <section class="screen no-nav" data-screen="item"><div id="item"></div></section>
+
+      <!-- QUOTE REQUEST -->
+      <section class="screen no-nav" data-screen="quote">
+        <div class="topbar"><button class="icon-btn" data-back aria-label="Back">←</button><span class="title" style="flex:1">Get it made</span></div>
+        <div class="found" id="qlook"></div>
+        <div class="h3">Your measurements <small>From your fit profile</small></div>
+        <div class="mgrid" id="mgrid"></div>
+        <div class="h3">Details</div>
+        <div class="field"><label>BUDGET</label><select id="budget"><option>₦20,000 – ₦50,000</option><option selected>₦50,000 – ₦100,000</option><option>₦100,000+</option></select></div>
+        <div class="field"><label>NEED IT BY</label><select><option>In 2 weeks</option><option selected>In 3 weeks</option><option>No rush</option></select></div>
+        <div class="field"><label>CHANGES YOU WANT (OPTIONAL)</label><textarea placeholder="e.g. shorter sleeves, navy instead of cream"></textarea></div>
+        <div class="cta-bar"><button class="btn btn-coral" id="sendq">Send to 3 designers</button></div>
+      </section>
+
+      <!-- QUOTES -->
+      <section class="screen no-nav" data-screen="quotes">
+        <div class="topbar"><button class="icon-btn" data-go="discover" aria-label="Close">✕</button><span class="title" style="flex:1">Your quotes</span></div>
+        <div class="found" id="qlook2"></div>
+        <div class="h3">Designers <small id="qcount">Waiting…</small></div>
+        <div id="quotes"></div>
+        <p class="note">💳 You only pay a deposit when you accept. The rest is paid after you approve a photo of the finished outfit.</p>
+      </section>
+
+      <!-- ORDERS -->
+      <section class="screen" data-screen="orders">
+        <div class="topbar"><span class="title">Orders</span></div>
+        <div id="orders"></div>
+      </section>
+
+      <!-- SAVED -->
+      <section class="screen" data-screen="saved">
+        <div class="topbar"><span class="title">Saved looks</span></div>
+        <div class="masonry" id="savedgrid"></div>
+      </section>
+
+      <!-- PROFILE -->
+      <section class="screen" data-screen="profile">
+        <div class="topbar"><span class="title">Profile</span><button class="icon-btn" data-toast="Settings" aria-label="Settings">⚙︎</button></div>
+        <div class="me"><span class="av"></span><div><b>Your name</b><span class="muted" style="font-size:13px">Lagos · Member since 2026</span></div></div>
+        <div class="h3">Fit profile <small>Used for custom orders</small></div>
+        <div class="mgrid" id="mgrid2"></div>
+        <div class="h3">Account</div>
+        <div class="list">
+          <button data-go="orders">My orders <span>›</span></button>
+          <button data-go="saved">Saved looks <span>›</span></button>
+          <button data-toast="Book a stylist: coming soon">Book a stylist <span class="muted">Soon</span></button>
+          <button data-toast="Virtual try-on: coming soon">Virtual try-on <span class="muted">Soon</span></button>
+        </div>
+        <button class="switch" data-go="seller"><i>🏷</i><div><b>Switch to seller dashboard</b><small>For vendors and designers</small></div></button>
+      </section>
+
+      <!-- SELLER -->
+      <section class="screen dark" data-screen="seller">
+        <div class="topbar"><button class="icon-btn" data-go="profile" aria-label="Back" style="color:var(--cream)">←</button><span class="title" style="flex:1">Seller dashboard</span></div>
+        <div class="seller-row" style="background:rgba(255,255,255,.06);margin-top:0"><span class="av" style="background:var(--coral)">AB</span><div><b>Atelier Bisi</b><small style="color:rgba(246,242,236,.6)">Designer · Verified</small></div></div>
+        <div class="h3">This week</div>
+        <div class="stats">
+          <div class="stat hot"><small>New requests</small><b>4</b></div>
+          <div class="stat"><small>Active orders</small><b>2</b></div>
+          <div class="stat"><small>Profile views</small><b>318</b></div>
+          <div class="stat"><small>Earnings</small><b>₦185k</b></div>
+        </div>
+        <div class="h3">Quote requests <small>Photos from shoppers</small></div>
+        <div id="reqs"></div>
+        <div class="h3">Your products <small>6 live</small></div>
+        <div class="prods" id="prods"></div>
+      </section>
+
+      <nav class="nav" id="nav">
+        <button data-go="discover" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>Discover</button>
+        <button data-go="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Saved</button>
+        <button data-go="search" class="fab" aria-label="Search an outfit"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+        <button data-go="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Orders</button>
+        <button data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</button>
+      </nav>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+  <div class="jump">
+    <h2>Jump to a screen</h2>
+    <button data-go="discover"><span>1</span>Discover feed</button>
+    <button data-go="search"><span>2</span>Upload an outfit</button>
+    <button data-demo="results"><span>3</span>Search results</button>
+    <button data-demo="quote"><span>4</span>Get it made</button>
+    <button data-go="orders"><span>5</span>Order tracking</button>
+    <button data-go="seller"><span>6</span>Seller dashboard</button>
+    <a href="../">← Back to the Clozy site</a>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = n => "₦" + (Math.round(n / 500) * 500).toLocaleString("en-NG");
+const initials = n => n.split(" ").filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join("").slice(0, 2);
+const art = (g, fill, vb) => `<svg viewBox="0 0 200 220" fill="${fill}" style="color:${fill}"><use href="#${g}"/></svg>`;
+
+const LOOKS = [
+  { id: "kaftan", name: "Cream embroidered kaftan", g: "kaftan", bg: "#55624A", fg: "#F3ECE0", cat: ["Men", "Native"], price: 65000, attrs: ["Kaftan", "Cream", "Embroidered neck", "Long sleeve"] },
+  { id: "denim", name: "Vintage denim jacket", g: "jacket", bg: "#C9D0BE", fg: "#2F4A6B", cat: ["Men", "Women", "Streetwear"], price: 40000, attrs: ["Jacket", "Denim", "Oversized", "Washed blue"] },
+  { id: "slip", name: "Black evening dress", g: "dress", bg: "#F2545B", fg: "#17141A", cat: ["Women", "Owambe"], price: 55000, attrs: ["Dress", "Black", "Fitted", "Midi length"] },
+  { id: "sneaker", name: "Chunky white sneakers", g: "sneaker", bg: "#17141A", fg: "#F6F2EC", cat: ["Men", "Women", "Streetwear"], price: 70000, attrs: ["Sneakers", "White", "Chunky sole"] },
+  { id: "tee", name: "Oversized olive tee", g: "tee", bg: "#D8CCBC", fg: "#55624A", cat: ["Men", "Women", "Streetwear"], price: 15000, attrs: ["T-shirt", "Olive", "Oversized", "Heavy cotton"] },
+  { id: "trousers", name: "Tailored wide trousers", g: "trousers", bg: "#E8E1D7", fg: "#17141A", cat: ["Men", "Women", "Workwear"], price: 30000, attrs: ["Trousers", "Black", "Wide leg", "High waist"] },
+  { id: "bag", name: "Structured leather bag", g: "bag", bg: "#55624A", fg: "#E9C46A", cat: ["Women", "Owambe"], price: 90000, attrs: ["Bag", "Mustard", "Leather", "Top handle"] },
+  { id: "agbada", name: "Navy two-piece set", g: "kaftan", bg: "#2F4A6B", fg: "#E8E1D7", cat: ["Men", "Native", "Owambe"], price: 85000, attrs: ["Two-piece", "Navy", "Senator style"] }
+];
+const SELLERS = {
+  exact: { name: "Mainland Collective", tag: "Vendor", av: "#17141A", rating: "4.8" },
+  luxury: { name: "Maison Eko", tag: "Luxury vendor", av: "#55624A", rating: "4.9" },
+  thrift: { name: "Thrift Stack", tag: "Thrift vendor", av: "#2F4A6B", rating: "4.7" },
+  made1: { name: "Atelier Bisi", tag: "Designer", av: "#F2545B", rating: "4.9" },
+  made2: { name: "House of Tunde", tag: "Luxury designer", av: "#8A5A44", rating: "5.0" }
+};
+const MEAS = [["Chest", "102 cm"], ["Waist", "86 cm"], ["Shoulder", "46 cm"], ["Length", "74 cm"]];
+const CATS = ["All", "Men", "Women", "Native", "Streetwear", "Owambe", "Workwear"];
+
+let current = LOOKS[0], userPhoto = null, tab = "all", historyStack = ["discover"], selectedSize = "M";
+let orders = [{ look: LOOKS[1], seller: "Atelier Bisi", kind: "Custom-made", price: 48000, step: 2 }];
+
+function results(look) {
+  const p = look.price;
+  return [
+    { k: "exact", tier: "buy", label: "Exact match", s: SELLERS.exact, price: p, m: "96% match", mc: "", sub: "In stock · Lagos" },
+    { k: "luxury", tier: "buy", label: "Premium pick", s: SELLERS.luxury, price: p * 2.6, m: "Similar", mc: "sim", sub: "Original designer piece" },
+    { k: "thrift", tier: "thrift", label: "Thrift find", s: SELLERS.thrift, price: p * .28, m: "84% match", mc: "", sub: "Pre-loved · great condition" },
+    { k: "made1", tier: "made", label: "Get it made", s: SELLERS.made1, price: p * .7, m: "Your size", mc: "made", sub: "Made in 10–14 days", from: true },
+    { k: "made2", tier: "made", label: "Bespoke", s: SELLERS.made2, price: p * 1.9, m: "Your size", mc: "made", sub: "Premium fabrics · 7–10 days", from: true }
+  ];
+}
+
+/* ---------- Navigation ---------- */
+const NAV_SCREENS = ["discover", "saved", "orders", "profile", "search", "results"];
+function go(name, push = true) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.dataset.screen === name));
+  const scr = document.querySelector(`[data-screen="${name}"]`); scr.scrollTop = 0;
+  $("#nav").classList.toggle("hide", !NAV_SCREENS.includes(name) && name !== "seller");
+  $("#nav").style.background = name === "seller" ? "#2A262D" : "";
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
+  if (push && historyStack.at(-1) !== name) historyStack.push(name);
+  if (name === "orders") renderOrders();
+}
+function back() { historyStack.pop(); go(historyStack.at(-1) || "discover", false); }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1800); }
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-go],[data-back],[data-toast],[data-demo]");
+  if (!el) return;
+  if (el.dataset.go) go(el.dataset.go);
+  else if (el.hasAttribute("data-back")) back();
+  else if (el.dataset.toast) toast(el.dataset.toast);
+  else if (el.dataset.demo === "results") { current = LOOKS[0]; userPhoto = null; renderResults(); go("results"); }
+  else if (el.dataset.demo === "quote") { current = LOOKS[0]; userPhoto = null; openQuote(); }
+});
+
+/* ---------- Discover ---------- */
+function lookCard(l) {
+  return `<button class="look" data-look="${l.id}"><div class="img" style="background:${l.bg}">${art(l.g, l.fg)}<span class="heart">♡</span></div><div class="meta"><b>${l.name}</b><span>From ${fmt(l.price * .28)} · 5 options</span></div></button>`;
+}
+function renderFeed(cat = "All") {
+  $("#cats").innerHTML = CATS.map(c => `<button class="chipb ${c === cat ? "on" : ""}" data-cat="${c}">${c}</button>`).join("");
+  const list = cat === "All" ? LOOKS : LOOKS.filter(l => l.cat.includes(cat));
+  $("#feed").innerHTML = list.map(lookCard).join("");
+}
+$("#cats").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (b) renderFeed(b.dataset.cat); });
+document.addEventListener("click", e => {
+  const card = e.target.closest("[data-look]");
+  if (!card) return;
+  if (e.target.closest(".heart")) { toast("Saved to your looks"); return; }
+  current = LOOKS.find(l => l.id === card.dataset.look); userPhoto = null; startScan();
+});
+
+/* ---------- Search ---------- */
+$("#samples").innerHTML = LOOKS.slice(0, 3).map(l => `<button class="sample" data-look="${l.id}" style="background:${l.bg}">${art(l.g, l.fg)}</button>`).join("");
+$("#file").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  userPhoto = URL.createObjectURL(f);
+  current = { ...LOOKS[1], id: "mine", name: "Your outfit", attrs: ["Outfit detected", "Colour matched", "Similar cut"] };
+  startScan(); e.target.value = "";
+});
+$("#linkgo").addEventListener("click", () => {
+  if (!$("#link").value.trim()) { toast("Paste a link first"); return; }
+  current = LOOKS[3]; userPhoto = null; startScan();
+});
+
+function photo(look, big) {
+  return userPhoto ? `<img class="thumbimg" src="${userPhoto}" alt="">` : art(look.g, look.fg);
+}
+function startScan() {
+  const box = $("#scanimg");
+  box.style.background = current.bg;
+  box.innerHTML = photo(current) + `<div class="scan-line"></div>`;
+  const steps = [...document.querySelectorAll("#steps li")];
+  steps.forEach(s => s.classList.remove("done"));
+  go("scan");
+  steps.forEach((s, i) => setTimeout(() => s.classList.add("done"), 500 + i * 550));
+  setTimeout(() => { renderResults(); historyStack.pop(); go("results"); }, 2300);
+}
+
+/* ---------- Results ---------- */
+function foundCard(look, extra = "") {
+  return `<div class="ph" style="background:${look.bg}">${photo(look)}</div><div><b>${look.name}</b>${extra}<div class="attrs">${look.attrs.map(a => `<span>${a}</span>`).join("")}</div></div>`;
+}
+function renderResults() {
+  const all = results(current);
+  $("#found").innerHTML = foundCard(current, `<span class="muted" style="font-size:12px">${all.length} ways to get this look</span>`);
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  const list = tab === "all" ? all : all.filter(r => r.tier === tab);
+  $("#results").innerHTML = list.map(r => `
+    <button class="res" data-res="${r.k}">
+      <div class="ph" style="background:${r.k === "thrift" ? "#E8E1D7" : r.k === "luxury" ? "#17141A" : r.tier === "made" ? "#FFE6E4" : current.bg}">${art(current.g, r.k === "luxury" ? "#E9C46A" : r.k === "thrift" ? "#55624A" : r.tier === "made" ? "#F2545B" : current.fg)}</div>
+      <div class="info"><span class="kind" style="color:${r.tier === "made" ? "#C8343C" : r.tier === "thrift" ? "#55624A" : "#17141A"}">${r.label}</span><b>${current.name}</b><span class="seller">${r.s.name} · ★ ${r.s.rating}</span><span class="seller">${r.sub}</span>
+      <div class="bottom"><span class="price">${r.from ? "<small style='font-size:11px;font-family:var(--sans);color:var(--muted)'>from </small>" : ""}${fmt(r.price)}</span><span class="match ${r.mc}">${r.m}</span></div></div>
+    </button>`).join("");
+}
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; renderResults(); } });
+$("#results").addEventListener("click", e => { const b = e.target.closest("[data-res]"); if (b) openItem(b.dataset.res); });
+
+/* ---------- Item ---------- */
+function openItem(k) {
+  const r = results(current).find(x => x.k === k);
+  const made = r.tier === "made";
+  const bg = r.k === "thrift" ? "#E8E1D7" : r.k === "luxury" ? "#17141A" : made ? "#FFE6E4" : current.bg;
+  const fg = r.k === "luxury" ? "#E9C46A" : r.k === "thrift" ? "#55624A" : made ? "#F2545B" : current.fg;
+  $("#item").innerHTML = `
+    <div class="item-img" style="background:${bg}">${art(current.g, fg)}
+      <button class="icon-btn back" data-back aria-label="Back">←</button><button class="icon-btn save" data-toast="Saved to your looks" aria-label="Save">♡</button></div>
+    <div class="sheet">
+      <span class="match ${r.mc}">${r.m}</span>
+      <h2 style="margin-top:10px">${current.name}</h2>
+      <div class="row" style="margin-top:8px"><span class="title" style="font-size:28px">${r.from ? "<small style='font-size:13px;font-family:var(--sans);color:var(--muted);font-weight:600'>from </small>" : ""}${fmt(r.price)}</span><span class="muted" style="font-size:13px">${r.sub}</span></div>
+      <div class="seller-row"><span class="av" style="background:${r.s.av}">${initials(r.s.name)}</span><div><b>${r.s.name}</b><small>${r.s.tag} · ★ ${r.s.rating} · Verified by Clozy</small></div><button class="icon-btn" style="margin-left:auto;background:var(--cream)" data-toast="Chat opens here">💬</button></div>
+      ${made ? `
+        <div class="h3">How it works</div>
+        <div class="list" style="font-size:13px">
+          <button>1. Send your photo and measurements <span>✓</span></button>
+          <button>2. Get quotes from designers <span>›</span></button>
+          <button>3. Pay a deposit, approve a photo, get it delivered <span>›</span></button>
+        </div>
+        <div class="cta-bar"><button class="btn btn-coral" id="toquote">Request a quote</button></div>` : `
+        <div class="h3">Size</div>
+        <div class="sizes" id="sizes">${["S", "M", "L", "XL", "XXL"].map(s => `<button class="${s === selectedSize ? "on" : ""}">${s}</button>`).join("")}</div>
+        <p class="note">🔒 Pay safely. ${r.s.name} gets paid after you receive your order.</p>
+        <div class="cta-bar"><button class="btn btn-light" data-toast="Added to bag">🛍</button><button class="btn btn-ink" id="buy">Buy now · ${fmt(r.price)}</button></div>`}
+    </div>`;
+  go("item");
+  const sz = $("#sizes"); if (sz) sz.onclick = e => { const b = e.target.closest("button"); if (!b) return; selectedSize = b.textContent; sz.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+  const buy = $("#buy"); if (buy) buy.onclick = () => { orders.unshift({ look: current, seller: r.s.name, kind: r.label, price: r.price, step: 0, size: selectedSize }); toast("Order placed (preview)"); historyStack = ["discover"]; go("orders"); };
+  const tq = $("#toquote"); if (tq) tq.onclick = openQuote;
+}
+
+/* ---------- Quote ---------- */
+const mgridHTML = MEAS.map(([k, v]) => `<div class="mbox"><small>${k}</small><b>${v}</b></div>`).join("");
+$("#mgrid").innerHTML = mgridHTML; $("#mgrid2").innerHTML = mgridHTML;
+function openQuote() { $("#qlook").innerHTML = foundCard(current); go("quote"); }
+$("#sendq").addEventListener("click", () => {
+  $("#qlook2").innerHTML = foundCard(current, `<span class="muted" style="font-size:12px">Budget ${$("#budget").value}</span>`);
+  $("#qcount").textContent = "Waiting…";
+  $("#quotes").innerHTML = [0, 1, 2].map(() => `<div class="waiting"><span class="dots"><i></i><i></i><i></i></span>A designer is looking at your photo</div>`).join("");
+  go("quotes");
+  const Q = [
+    { s: SELLERS.made1, price: current.price * .7, days: "12 days", note: "Can match the embroidery exactly" },
+    { s: { name: "Stitch & Co", av: "#2F4A6B", rating: "4.6", tag: "Designer" }, price: current.price * .58, days: "14 days", note: "Similar fabric, slightly simpler finish" },
+    { s: SELLERS.made2, price: current.price * 1.9, days: "8 days", note: "Premium fabric, two fittings included" }
+  ];
+  Q.forEach((q, i) => setTimeout(() => {
+    const slots = $("#quotes").children;
+    slots[i].outerHTML = `<div class="quote"><div class="row"><div style="display:flex;gap:10px;align-items:center"><span class="av" style="width:38px;height:38px;border-radius:12px;background:${q.s.av};display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px">${initials(q.s.name)}</span><div><b>${q.s.name}</b><div class="muted" style="font-size:12px">★ ${q.s.rating} · Ready in ${q.days}</div></div></div><span class="price">${fmt(q.price)}</span></div><div class="sub" style="margin-top:10px">“${q.note}”</div><div class="acts"><button style="background:var(--cream)" data-toast="Chat opens here">Message</button><button style="background:var(--coral);color:#fff" data-accept="${i}">Accept</button></div></div>`;
+    $("#qcount").textContent = `${i + 1} of 3 replied`;
+  }, 900 + i * 900));
+  $("#quotes").onclick = e => {
+    const b = e.target.closest("[data-accept]"); if (!b) return;
+    const q = Q[+b.dataset.accept];
+    orders.unshift({ look: current, seller: q.s.name, kind: "Custom-made", price: q.price, step: 0 });
+    toast("Deposit paid (preview)"); historyStack = ["discover"]; go("orders");
+  };
+});
+
+/* ---------- Orders ---------- */
+function steps(o) {
+  const made = o.kind === "Custom-made";
+  const S = made
+    ? [["Deposit paid", "Designer has started"], ["Being made", "Cutting and sewing"], ["Approve your outfit", "Check the photo before final payment"], ["Out for delivery", ""], ["Delivered", ""]]
+    : [["Paid", "Held safely until delivery"], ["Packed", "Seller is preparing it"], ["Out for delivery", ""], ["Delivered", "Seller gets paid"]];
+  return S.map(([t, d], i) => `<li class="${i < o.step ? "done" : i === o.step ? "now" : ""}"><b>${t}</b>${d ? `<span>${d}</span>` : ""}${made && i === 2 && o.step === 2 ? `<div class="proof"><span class="ph" style="background:${o.look.bg}">${art(o.look.g, o.look.fg)}</span>Photo of your finished outfit is ready<button data-approve>Approve</button></div>` : ""}</li>`).join("");
+}
+function renderOrders() {
+  $("#orders").innerHTML = orders.map((o, idx) => `
+    <div class="order">
+      <div class="order-top"><span class="ph" style="background:${o.look.bg}">${art(o.look.g, o.look.fg)}</span><div><b>${o.look.name}</b><small>${o.seller} · ${o.kind}${o.size ? " · Size " + o.size : ""}</small><small style="display:block;font-weight:800;color:var(--ink)">${fmt(o.price)}</small></div><span class="status ${o.step >= 4 ? "done" : ""}">${o.step === 0 ? "New" : "In progress"}</span></div>
+      <ul class="timeline" data-idx="${idx}">${steps(o)}</ul>
+    </div>`).join("");
+}
+$("#orders").addEventListener("click", e => {
+  if (!e.target.closest("[data-approve]")) return;
+  const i = +e.target.closest(".timeline").dataset.idx; orders[i].step = 3; toast("Approved. Final payment sent"); renderOrders();
+});
+
+/* ---------- Saved & seller ---------- */
+$("#savedgrid").innerHTML = [LOOKS[2], LOOKS[0], LOOKS[6], LOOKS[3]].map(lookCard).join("");
+$("#reqs").innerHTML = [LOOKS[0], LOOKS[2], LOOKS[7]].map((l, i) => `
+  <div class="req"><span class="ph" style="background:${l.bg}">${art(l.g, l.fg)}</span><div><b>${l.name}</b><small>Budget ${fmt(l.price * .6)}–${fmt(l.price)} · ${["Today", "Today", "Yesterday"][i]}</small><small>Chest 102 · Waist 86 · Length 74</small></div><button data-quote>Send quote</button></div>`).join("");
+$("#reqs").addEventListener("click", e => { const b = e.target.closest("[data-quote]"); if (!b || b.classList.contains("sent")) return; b.textContent = "Sent ✓"; b.classList.add("sent"); toast("Quote sent to the shopper"); });
+$("#prods").innerHTML = LOOKS.slice(0, 5).map(l => `<div class="prod" style="background:${l.bg}">${art(l.g, l.fg)}</div>`).join("") + `<button class="prod add" data-toast="Add photos, price and sizes">+</button>`;
+
+renderFeed();
+</script>
+</body>
+</html>
