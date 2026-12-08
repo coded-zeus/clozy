@@ -69,7 +69,9 @@
   .hero-card b { font-family: var(--display); font-size: 24px; line-height: 1.05; display: block; max-width: 190px; letter-spacing: -.6px; }
   .hero-card p { font-size: 13px; opacity: .7; margin: 8px 0 14px; max-width: 190px; }
   .hero-card .go { background: var(--coral); color: #fff; font-weight: 800; font-size: 13px; padding: 9px 14px; border-radius: 10px; display: inline-block; }
-  .hero-card svg { position: absolute; right: -10px; bottom: -14px; width: 150px; }
+  .hero-card svg { position: absolute; bottom: -14px; }
+  .hero-card .hc1 { right: 74px; width: 96px; bottom: -6px; }
+  .hero-card .hc2 { right: -20px; width: 112px; }
 
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .look { border-radius: 20px; overflow: hidden; background: var(--white); text-align: left; display: block; width: 100%; }
@@ -297,7 +299,7 @@
           <b>Seen a fit you like?</b>
           <p>Snap it. We'll find it, thrift it, or get it made.</p>
           <button class="go" data-go="search">Find my outfit →</button>
-          <svg viewBox="0 0 200 220" fill="#F2545B"><use href="#kaftan"/></svg>
+          <svg class="hc1" viewBox="0 0 200 220" fill="#F2545B"><use href="#dress"/></svg><svg class="hc2" viewBox="0 0 200 220" fill="#E8E1D7"><use href="#kaftan"/></svg>
         </div>
         <div class="h3">Trending looks <small>Tap to find</small></div>
         <div class="masonry" id="feed"></div>
@@ -440,14 +442,14 @@ const initials = n => n.split(" ").filter(w => /^[A-Z]/.test(w)).map(w => w[0]).
 const art = (g, fill, vb) => `<svg viewBox="0 0 200 220" fill="${fill}" style="color:${fill}"><use href="#${g}"/></svg>`;
 
 const LOOKS = [
+  { id: "slip", name: "Black evening dress", g: "dress", bg: "#F2545B", fg: "#17141A", cat: ["Women", "Owambe"], price: 55000, attrs: ["Dress", "Black", "Fitted", "Midi length"] },
   { id: "kaftan", name: "Cream embroidered kaftan", g: "kaftan", bg: "#55624A", fg: "#F3ECE0", cat: ["Men", "Native"], price: 65000, attrs: ["Kaftan", "Cream", "Embroidered neck", "Long sleeve"] },
   { id: "denim", name: "Vintage denim jacket", g: "jacket", bg: "#C9D0BE", fg: "#2F4A6B", cat: ["Men", "Women", "Streetwear"], price: 40000, attrs: ["Jacket", "Denim", "Oversized", "Washed blue"] },
-  { id: "slip", name: "Black evening dress", g: "dress", bg: "#F2545B", fg: "#17141A", cat: ["Women", "Owambe"], price: 55000, attrs: ["Dress", "Black", "Fitted", "Midi length"] },
-  { id: "sneaker", name: "Chunky white sneakers", g: "sneaker", bg: "#17141A", fg: "#F6F2EC", cat: ["Men", "Women", "Streetwear"], price: 70000, attrs: ["Sneakers", "White", "Chunky sole"] },
-  { id: "tee", name: "Oversized olive tee", g: "tee", bg: "#D8CCBC", fg: "#55624A", cat: ["Men", "Women", "Streetwear"], price: 15000, attrs: ["T-shirt", "Olive", "Oversized", "Heavy cotton"] },
-  { id: "trousers", name: "Tailored wide trousers", g: "trousers", bg: "#E8E1D7", fg: "#17141A", cat: ["Men", "Women", "Workwear"], price: 30000, attrs: ["Trousers", "Black", "Wide leg", "High waist"] },
   { id: "bag", name: "Structured leather bag", g: "bag", bg: "#55624A", fg: "#E9C46A", cat: ["Women", "Owambe"], price: 90000, attrs: ["Bag", "Mustard", "Leather", "Top handle"] },
-  { id: "agbada", name: "Navy two-piece set", g: "kaftan", bg: "#2F4A6B", fg: "#E8E1D7", cat: ["Men", "Native", "Owambe"], price: 85000, attrs: ["Two-piece", "Navy", "Senator style"] }
+  { id: "sneaker", name: "Chunky white sneakers", g: "sneaker", bg: "#17141A", fg: "#F6F2EC", cat: ["Men", "Women", "Streetwear"], price: 70000, attrs: ["Sneakers", "White", "Chunky sole"] },
+  { id: "agbada", name: "Navy two-piece set", g: "kaftan", bg: "#2F4A6B", fg: "#E8E1D7", cat: ["Men", "Native", "Owambe"], price: 85000, attrs: ["Two-piece", "Navy", "Senator style"] },
+  { id: "tee", name: "Oversized olive tee", g: "tee", bg: "#D8CCBC", fg: "#55624A", cat: ["Men", "Women", "Streetwear"], price: 15000, attrs: ["T-shirt", "Olive", "Oversized", "Heavy cotton"] },
+  { id: "trousers", name: "Tailored wide trousers", g: "trousers", bg: "#E8E1D7", fg: "#17141A", cat: ["Men", "Women", "Workwear"], price: 30000, attrs: ["Trousers", "Black", "Wide leg", "High waist"] }
 ];
 const SELLERS = {
   exact: { name: "Mainland Collective", tag: "Vendor", av: "#17141A", rating: "4.8" },
@@ -457,10 +459,11 @@ const SELLERS = {
   made2: { name: "House of Tunde", tag: "Luxury designer", av: "#8A5A44", rating: "5.0" }
 };
 const MEAS = [["Chest", "102 cm"], ["Waist", "86 cm"], ["Shoulder", "46 cm"], ["Length", "74 cm"]];
+const L = id => LOOKS.find(l => l.id === id);
 const CATS = ["All", "Men", "Women", "Native", "Streetwear", "Owambe", "Workwear"];
 
-let current = LOOKS[0], userPhoto = null, tab = "all", historyStack = ["discover"], selectedSize = "M";
-let orders = [{ look: LOOKS[1], seller: "Atelier Bisi", kind: "Custom-made", price: 48000, step: 2 }];
+let current = L("slip"), userPhoto = null, tab = "all", historyStack = ["discover"], selectedSize = "M";
+let orders = [{ look: L("agbada"), seller: "Atelier Bisi", kind: "Custom-made", price: 48000, step: 2 }];
 
 function results(look) {
   const p = look.price;
@@ -493,8 +496,8 @@ document.addEventListener("click", e => {
   if (el.dataset.go) go(el.dataset.go);
   else if (el.hasAttribute("data-back")) back();
   else if (el.dataset.toast) toast(el.dataset.toast);
-  else if (el.dataset.demo === "results") { current = LOOKS[0]; userPhoto = null; renderResults(); go("results"); }
-  else if (el.dataset.demo === "quote") { current = LOOKS[0]; userPhoto = null; openQuote(); }
+  else if (el.dataset.demo === "results") { current = L("slip"); userPhoto = null; renderResults(); go("results"); }
+  else if (el.dataset.demo === "quote") { current = L("kaftan"); userPhoto = null; openQuote(); }
 });
 
 /* ---------- Discover ---------- */
@@ -519,12 +522,12 @@ $("#samples").innerHTML = LOOKS.slice(0, 3).map(l => `<button class="sample" dat
 $("#file").addEventListener("change", e => {
   const f = e.target.files[0]; if (!f) return;
   userPhoto = URL.createObjectURL(f);
-  current = { ...LOOKS[1], id: "mine", name: "Your outfit", attrs: ["Outfit detected", "Colour matched", "Similar cut"] };
+  current = { ...L("denim"), id: "mine", name: "Your outfit", attrs: ["Outfit detected", "Colour matched", "Similar cut"] };
   startScan(); e.target.value = "";
 });
 $("#linkgo").addEventListener("click", () => {
   if (!$("#link").value.trim()) { toast("Paste a link first"); return; }
-  current = LOOKS[3]; userPhoto = null; startScan();
+  current = L("sneaker"); userPhoto = null; startScan();
 });
 
 function photo(look, big) {
@@ -641,8 +644,8 @@ $("#orders").addEventListener("click", e => {
 });
 
 /* ---------- Saved & seller ---------- */
-$("#savedgrid").innerHTML = [LOOKS[2], LOOKS[0], LOOKS[6], LOOKS[3]].map(lookCard).join("");
-$("#reqs").innerHTML = [LOOKS[0], LOOKS[2], LOOKS[7]].map((l, i) => `
+$("#savedgrid").innerHTML = [L("slip"), L("kaftan"), L("bag"), L("sneaker")].map(lookCard).join("");
+$("#reqs").innerHTML = [L("kaftan"), L("slip"), L("agbada")].map((l, i) => `
   <div class="req"><span class="ph" style="background:${l.bg}">${art(l.g, l.fg)}</span><div><b>${l.name}</b><small>Budget ${fmt(l.price * .6)}–${fmt(l.price)} · ${["Today", "Today", "Yesterday"][i]}</small><small>Chest 102 · Waist 86 · Length 74</small></div><button data-quote>Send quote</button></div>`).join("");
 $("#reqs").addEventListener("click", e => { const b = e.target.closest("[data-quote]"); if (!b || b.classList.contains("sent")) return; b.textContent = "Sent ✓"; b.classList.add("sent"); toast("Quote sent to the shopper"); });
 $("#prods").innerHTML = LOOKS.slice(0, 5).map(l => `<div class="prod" style="background:${l.bg}">${art(l.g, l.fg)}</div>`).join("") + `<button class="prod add" data-toast="Add photos, price and sizes">+</button>`;
